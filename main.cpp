@@ -5,29 +5,28 @@
 #include "third_party/stb/stb_image.h"
 
 void decode_steganography(int image_data[], int data_size, std::string key) {
+    if (data_size <= 0 || key.empty()) return;
 
-    int currentIndex = 1000;
+    int currentIndex = 1000;          // 시작 인덱스
+    size_t key_idx = 0;               // 키 인덱스 (순환)
 
-    // TODO: Implement the solve_steganography function.
-    /**
-     * Implement a loop to decrypt the message, starting from index 1000.
-     *
-     * Every character is just a number (its ASCII code).
-     * Type casting allows you to switch between these two views.
-     *
-     * - To get a number from a character: (int)key_char
-     *   Example: (int)'A' results in the integer 65.
-     * - To get a character from a number: (char)secret_value
-     *   Example: (char)65 results in the character 'A'.
-     *
-     * The decryption process is as follows:
-     * - Use the ASCII value of the repeating `key` characters to determine the jump distance.
-     *   (Hint: use the modulo '%' operator).
-     * - Update your current index with the jump distance, then read the value from `image_data`.
-     *   Remember to always stay within the array bounds!
-     * - If the value is 0, stop the loop. Otherwise, cast the value to a `char` and print it.
-     */
+    while (true) {
+        // 항상 범위 체크
+        if (currentIndex < 0 || currentIndex >= data_size) break;
 
+        int value = image_data[currentIndex];
+        if (value == 0) break;        // (char)0 == null → 종료
+
+        std::cout << static_cast<char>(value);  // 해독 문자 출력
+
+        // ASCII 기반 점프: 0이면 1로 보정 (너무 멀리 점프 방지 위해 16으로 제한)
+        unsigned char kc = static_cast<unsigned char>(key[key_idx]);
+        int step = static_cast<int>(kc % 16);
+        if (step == 0) step = 1;
+
+        currentIndex += step;                 // 다음 위치로 이동
+        key_idx = (key_idx + 1) % key.size(); // 키 순환
+    }
 }
 
 
